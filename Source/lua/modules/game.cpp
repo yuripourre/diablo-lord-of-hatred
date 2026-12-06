@@ -9,6 +9,7 @@
 #include "engine/point.hpp"
 #include "engine/sound.h"
 #include "lua/metadoc.hpp"
+#include "qol/cube.h"
 #include "missiles.h"
 #include "monster.h"
 #include "tables/questdat.hpp"
@@ -78,6 +79,9 @@ sol::table LuaGameModule(sol::state_view &lua)
 	LuaSetDocFn(table, "addMissile", "(missileId: MissileID, position: Point)",
 	    "Spawns a missile with no caster at position. Only meant for visual effects that do not need a caster (e.g. MissileID.ResurrectBeam).",
 	    AddMissileEffect);
+	LuaSetDocFn(table, "toggleCube", "()",
+	    "Opens or closes the personal Horadric Cube (3 columns by 4 rows) next to the inventory.",
+	    ToggleCube);
 	table["QuestID"] = lua["QuestID"];
 	table["MissileID"] = lua["MissileID"];
 	return table;

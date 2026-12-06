@@ -36,6 +36,7 @@
 #include "mpq/mpq_common.hpp"
 #include "pfile.h"
 #include "plrmsg.h"
+#include "qol/cube.h"
 #include "qol/stash.h"
 #include "stores.h"
 #include "tables/playerdat.hpp"
@@ -2426,6 +2427,37 @@ void LoadHeroItems(Player &player)
 }
 
 constexpr uint8_t StashVersion = 0;
+constexpr uint8_t CubeSaveVersion = 0;
+constexpr char CubeSaveFilename[] = "cubeitems";
+
+void LoadCube()
+{
+	Cube.Clear();
+
+	LoadHelper file(OpenStashArchive(), CubeSaveFilename);
+	if (!file.IsValid())
+		return;
+
+	const uint8_t version = file.NextLE<uint8_t>();
+	if (version > CubeSaveVersion) {
+		EventPlrMsg(_("Cube version invalid. If you attempt to access your cube, data will be overwritten!!"), UiFlags::ColorRed);
+		return;
+	}
+
+	const uint32_t itemCount = file.NextLE<uint32_t>();
+	const size_t itemSize = static_cast<size_t>(gbIsHellfire ? HellfireItemSaveSize : DiabloItemSaveSize);
+	const size_t expectedSize = sizeof(uint8_t) + sizeof(uint32_t) + (itemSize * itemCount);
+	if (itemCount > static_cast<uint32_t>(CubeColumns * CubeRows) || file.Size() < expectedSize) {
+		Cube.Clear();
+		EventPlrMsg(_("Cube size invalid. If you attempt to access your cube, data will be overwritten!!"), UiFlags::ColorRed);
+		return;
+	}
+
+	Cube.items.resize(itemCount);
+	for (uint32_t i = 0; i < itemCount; i++)
+		LoadAndValidateItemData(file, Cube.items[i]);
+	RebuildCubeGrid();
+}
 
 void LoadStash()
 {
@@ -2792,6 +2824,22 @@ void SaveStash(SaveWriter &stashWriter)
 	}
 
 	file.WriteLE<uint32_t>(static_cast<uint32_t>(Stash.GetPage()));
+}
+
+void SaveCube(SaveWriter &stashWriter)
+{
+	const int itemSize = (gbIsHellfire ? HellfireItemSaveSize : DiabloItemSaveSize);
+	SaveHelper file(
+	    stashWriter,
+	    CubeSaveFilename,
+	    sizeof(uint8_t)
+	        + sizeof(uint32_t)
+	        + (static_cast<size_t>(itemSize) * Cube.items.size()));
+
+	file.WriteLE<uint8_t>(CubeSaveVersion);
+	file.WriteLE<uint32_t>(static_cast<uint32_t>(Cube.items.size()));
+	for (const Item &item : Cube.items)
+		SaveItem(file, item);
 }
 
 void SaveGameData(SaveWriter &saveWriter)

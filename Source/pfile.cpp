@@ -31,6 +31,7 @@
 #include "mods/mod_identity.h"
 #include "mpq/mpq_common.hpp"
 #include "pack.h"
+#include "qol/cube.h"
 #include "qol/stash.h"
 #include "tables/playerdat.hpp"
 #include "utils/endian_read.hpp"
@@ -682,14 +683,19 @@ HeroCompareResult pfile_compare_hero_demo(int demo, bool logDetails)
 
 void sfile_write_stash()
 {
-	if (!Stash.dirty)
+	if (!Stash.dirty && !Cube.dirty)
 		return;
 
 	SaveWriter stashWriter = GetStashWriter();
 
-	SaveStash(stashWriter);
-
-	Stash.dirty = false;
+	if (Stash.dirty) {
+		SaveStash(stashWriter);
+		Stash.dirty = false;
+	}
+	if (Cube.dirty) {
+		SaveCube(stashWriter);
+		Cube.dirty = false;
+	}
 }
 
 bool pfile_ui_set_hero_infos(bool (*uiAddHeroInfo)(_uiheroinfo *))

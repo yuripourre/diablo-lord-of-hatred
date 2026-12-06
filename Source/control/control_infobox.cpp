@@ -6,6 +6,7 @@
 #include "levels/trigs.h"
 #include "options.h"
 #include "panels/partypanel.hpp"
+#include "qol/cube.h"
 #include "qol/stash.h"
 #include "qol/visual_store.h"
 #include "qol/xpbar.h"
@@ -157,6 +158,24 @@ Rectangle GetFloatingInfoRect(const int lineHeight, const int textSpacing)
 	}
 
 	// 4) Stash (Rect position)
+	if (pcursCubeItem != -1) {
+		for (const Point slot : PointsInRectangle(Rectangle { { 0, 0 }, Size { CubeColumns, CubeRows } })) {
+			const uint8_t itemId = Cube.ItemIdAt(slot);
+			if (itemId == 0 || static_cast<int>(itemId) - 1 != pcursCubeItem)
+				continue;
+
+			const Item &item = Cube.items[pcursCubeItem];
+			Point itemPosition = GetCubeSlotCoord(slot);
+			const Size itemGridSize = GetInventorySize(item);
+
+			itemPosition.y += itemGridSize.height * (InventorySlotSizeInPixels.height + 1) - 1;
+			itemPosition.x += itemGridSize.width * InventorySlotSizeInPixels.width / 2;
+			itemPosition.x -= maxW / 2;
+
+			return { { itemPosition.x, itemPosition.y }, { maxW, totalH } };
+		}
+	}
+
 	if (pcursstashitem != StashStruct::EmptyCell) {
 		for (auto slot : StashGridRange) {
 			auto itemId = Stash.GetItemIdAtPosition(slot);
@@ -226,6 +245,10 @@ int GetHoverSpriteHeight()
 	if (pcursstashitem != StashStruct::EmptyCell) {
 		auto &it = Stash.stashList[pcursstashitem];
 		return GetInventorySize(it).height * (InventorySlotSizeInPixels.height + 1);
+	}
+	if (pcursCubeItem >= 0 && static_cast<size_t>(pcursCubeItem) < Cube.items.size()) {
+		const Item &item = Cube.items[pcursCubeItem];
+		return GetInventorySize(item).height * (InventorySlotSizeInPixels.height + 1);
 	}
 	if (pcursstoreitem != -1) {
 		std::span<Item> allItems = GetVisualStoreItems();
@@ -392,7 +415,7 @@ void CheckPanelInfo()
 void DrawInfoBox(const Surface &out)
 {
 	DrawPanelBox(out, MakeSdlRect(InfoBoxRect.position.x, InfoBoxRect.position.y + PanelPaddingHeight, InfoBoxRect.size.width, InfoBoxRect.size.height), GetMainPanel().position + Displacement { InfoBoxRect.position.x, InfoBoxRect.position.y });
-	if (!MainPanelFlag && !trigflag && pcursinvitem == -1 && pcursstashitem == StashStruct::EmptyCell && pcursstoreitem == -1 && pcursstorebtn == -1 && !SpellSelectFlag && pcurs != CURSOR_HOURGLASS) {
+	if (!MainPanelFlag && !trigflag && pcursinvitem == -1 && pcursstashitem == StashStruct::EmptyCell && pcursCubeItem == -1 && pcursstoreitem == -1 && pcursstorebtn == -1 && !SpellSelectFlag && pcurs != CURSOR_HOURGLASS) {
 		InfoString = StringOrView {};
 		InfoColor = UiFlags::ColorWhite;
 	}
@@ -449,7 +472,7 @@ void DrawInfoBox(const Surface &out)
 
 void DrawFloatingInfoBox(const Surface &out)
 {
-	if (pcursinvitem == -1 && pcursstashitem == StashStruct::EmptyCell && pcursstoreitem == -1 && pcursstorebtn == -1) {
+	if (pcursinvitem == -1 && pcursstashitem == StashStruct::EmptyCell && pcursCubeItem == -1 && pcursstoreitem == -1 && pcursstorebtn == -1) {
 		FloatingInfoString = StringOrView {};
 		InfoColor = UiFlags::ColorWhite;
 	}

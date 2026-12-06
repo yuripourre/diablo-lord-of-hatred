@@ -10,6 +10,7 @@
 #include "engine/render/text_render.hpp"
 #include "minitext.h"
 #include "panels/ui_panels.hpp"
+#include "qol/cube.h"
 #include "quests.h"
 #include "utils/language.h"
 
@@ -89,6 +90,9 @@ void DrawQuestLog(const Surface &out)
 
 void StartQuestlog()
 {
+	if (!CloseCube())
+		return;
+
 	auto sortQuestIdx = [](int a, int b) {
 		return QuestsData[a].questBookOrder < QuestsData[b].questBookOrder;
 	};

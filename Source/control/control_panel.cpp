@@ -23,6 +23,7 @@
 #include "panels/spell_icons.hpp"
 #include "panels/spell_list.hpp"
 #include "pfile.h"
+#include "qol/cube.h"
 #include "qol/stash.h"
 #include "qol/visual_store.h"
 #include "stores.h"
@@ -62,7 +63,7 @@ const Rectangle &GetRightPanel()
 }
 bool IsLeftPanelOpen()
 {
-	return CharFlag || QuestLogIsOpen || IsStashOpen || IsVisualStoreOpen;
+	return CharFlag || QuestLogIsOpen || IsStashOpen || IsCubeOpen || IsVisualStoreOpen;
 }
 bool IsRightPanelOpen()
 {
@@ -300,6 +301,8 @@ void FocusOnCharInfo()
 
 void OpenCharPanel()
 {
+	if (!CloseCube())
+		return;
 	QuestLogIsOpen = false;
 	CloseGoldWithdraw();
 	CloseStash();

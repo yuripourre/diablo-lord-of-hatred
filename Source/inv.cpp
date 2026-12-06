@@ -38,6 +38,7 @@
 #include "panels/ui_panels.hpp"
 #include "player.h"
 #include "plrmsg.h"
+#include "qol/cube.h"
 #include "qol/stash.h"
 #include "qol/visual_store.h"
 #include "stores.h"
@@ -2237,6 +2238,10 @@ void CloseInventory()
 	CloseGoldWithdraw();
 	CloseStash();
 	CloseVisualStore();
+	if (!CloseCube()) {
+		invflag = true;
+		return;
+	}
 	invflag = false;
 }
 

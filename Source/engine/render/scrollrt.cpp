@@ -65,6 +65,7 @@
 #include "qol/floatingnumbers.h"
 #include "qol/itemlabels.h"
 #include "qol/monhealthbar.h"
+#include "qol/cube.h"
 #include "qol/stash.h"
 #include "qol/visual_store.h"
 #include "qol/xpbar.h"
@@ -1417,6 +1418,8 @@ void DrawView(const Surface &out, Point startPosition)
 		DrawQuestLog(out);
 	} else if (IsStashOpen) {
 		DrawStash(out);
+	} else if (IsCubeOpen) {
+		DrawCube(out);
 	} else if (IsVisualStoreOpen) {
 		DrawVisualStore(out);
 	}

@@ -145,6 +145,7 @@ set(libdevilutionx_SRCS
   qol/floatingnumbers.cpp
   qol/itemlabels.cpp
   qol/monhealthbar.cpp
+  qol/cube.cpp
   qol/stash.cpp
   qol/visual_store.cpp
   qol/xpbar.cpp

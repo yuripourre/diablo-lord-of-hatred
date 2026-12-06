@@ -17,6 +17,7 @@ namespace devilution {
 extern int pcursmonst;
 extern int8_t pcursinvitem;
 extern uint16_t pcursstashitem;
+extern int pcursCubeItem;
 extern int8_t pcursitem;
 
 struct Object; // Defined in objects.h

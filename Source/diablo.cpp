@@ -100,6 +100,7 @@
 #include "qol/floatingnumbers.h"
 #include "qol/itemlabels.h"
 #include "qol/monhealthbar.h"
+#include "qol/cube.h"
 #include "qol/stash.h"
 #include "qol/visual_store.h"
 #include "qol/xpbar.h"
@@ -399,6 +400,9 @@ void LeftMouseDown(uint16_t modState)
 				if (!IsWithdrawGoldOpen)
 					CheckStashItem(MousePosition, isShiftHeld, isCtrlHeld);
 				CheckStashButtonPress(MousePosition);
+			} else if (IsCubeOpen && GetLeftPanel().contains(MousePosition)) {
+				CheckCubeItem(MousePosition, isShiftHeld);
+				CheckCubeButtonPress(MousePosition);
 			} else if (IsVisualStoreOpen && GetLeftPanel().contains(MousePosition)) {
 				if (!MyPlayer->HoldItem.isEmpty()) {
 					CheckVisualStorePaste(MousePosition);
@@ -440,6 +444,7 @@ void LeftMouseUp(uint16_t modState)
 	if (MainPanelButtonDown)
 		CheckMainPanelButtonUp();
 	CheckStashButtonRelease(MousePosition);
+	CheckCubeButtonRelease(MousePosition);
 	CheckVisualStoreButtonRelease(MousePosition);
 	if (CharPanelButtonActive) {
 		const bool isShiftHeld = (modState & SDL_KMOD_SHIFT) != 0;
@@ -482,6 +487,8 @@ void RightMouseDown(bool isShiftHeld)
 	if (pcursinvitem != -1 && UseInvItem(pcursinvitem))
 		return;
 	if (pcursstashitem != StashStruct::EmptyCell && UseStashItem(pcursstashitem))
+		return;
+	if (pcursCubeItem != -1)
 		return;
 	if (DidRightClickPartyPortrait())
 		return;
@@ -1841,7 +1848,7 @@ void AdjustGameSpeed(int delta)
 bool CanAutomapBeToggledOff()
 {
 	// check if every window is closed - if yes, automap can be toggled off
-	return !QuestLogIsOpen && !IsWithdrawGoldOpen && !IsStashOpen && !IsVisualStoreOpen && !CharFlag
+	return !QuestLogIsOpen && !IsWithdrawGoldOpen && !IsStashOpen && !IsCubeOpen && !IsVisualStoreOpen && !CharFlag
 	    && !SpellbookFlag && !invflag && !isGameMenuOpen && !qtextflag && !SpellSelectFlag
 	    && !ChatLogFlag && !HelpFlag;
 }
@@ -3229,6 +3236,7 @@ void LoadGameLevelStash()
 
 	gbIsHellfireSaveGame = gbIsHellfire;
 	LoadStash();
+	LoadCube();
 	gbIsHellfireSaveGame = isHellfireSaveGame;
 }
 

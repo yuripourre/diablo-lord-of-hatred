@@ -45,5 +45,7 @@ std::expected<void, std::string> LoadLevel();
 std::expected<void, std::string> ConvertLevels(SaveWriter &saveWriter);
 void LoadStash();
 void SaveStash(SaveWriter &stashWriter);
+void LoadCube();
+void SaveCube(SaveWriter &stashWriter);
 
 } // namespace devilution

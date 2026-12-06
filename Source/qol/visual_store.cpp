@@ -28,6 +28,7 @@
 #include "panels/info_box.hpp"
 #include "panels/ui_panels.hpp"
 #include "player.h"
+#include "qol/cube.h"
 #include "qol/stash.h"
 #include "spells.h"
 #include "stores.h"
@@ -226,6 +227,9 @@ void FreeVisualStoreGFX()
 
 void OpenVisualStore(VisualStoreVendor vendor)
 {
+	if (!CloseCube())
+		return;
+
 	IsVisualStoreOpen = true;
 	invflag = true; // Open inventory panel alongside
 

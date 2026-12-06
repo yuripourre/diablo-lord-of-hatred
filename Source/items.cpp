@@ -68,6 +68,7 @@
 #include "panels/info_box.hpp"
 #include "panels/ui_panels.hpp"
 #include "player.h"
+#include "qol/cube.h"
 #include "qol/stash.h"
 #include "quests.h"
 #include "sound_effect_enums.h"
@@ -1760,7 +1761,7 @@ void PrintItemOil(char iDidx)
 
 Point DrawUniqueInfoWindow(const Surface &out)
 {
-	const bool isInStash = IsStashOpen && GetLeftPanel().contains(MousePosition);
+	const bool isInStash = (IsStashOpen || IsCubeOpen) && GetLeftPanel().contains(MousePosition);
 	int panelX, panelY;
 	if (isInStash) {
 		ClxDraw(out, GetPanelPosition(UiPanels::Stash, { 24 + SidePanelSize.width, 327 }), (*pSTextBoxCels)[0]);
@@ -2956,6 +2957,7 @@ void CalcPlrInv(Player &player, bool loadgfx)
 			// If stash is open, ensure the items are displayed correctly
 			Stash.RefreshItemStatFlags();
 		}
+		RefreshCubeItemStatFlags(player);
 		if (!player.HoldItem.isEmpty())
 			player.HoldItem.updateRequiredStatsCacheForPlayer(player);
 	}

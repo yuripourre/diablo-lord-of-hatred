@@ -39,6 +39,7 @@
 #include "missiles.h"
 #include "options.h"
 #include "qol/itemlabels.h"
+#include "qol/cube.h"
 #include "qol/stash.h"
 #include "qol/visual_store.h"
 #include "towners.h"
@@ -431,6 +432,7 @@ int pcursmonst = -1;
 int8_t pcursinvitem;
 /** StashItem value */
 uint16_t pcursstashitem;
+int pcursCubeItem = -1;
 /** Current highlighted item */
 int8_t pcursitem;
 /** Current highlighted object */
@@ -662,6 +664,7 @@ void InitLevelCursor()
 	ObjectUnderCursor = nullptr;
 	pcursitem = -1;
 	pcursstashitem = StashStruct::EmptyCell;
+	pcursCubeItem = -1;
 	PlayerUnderCursor = nullptr;
 	ClearCursor();
 }
@@ -828,7 +831,7 @@ bool CheckMouseHold(const Point currentTile)
 	if ((sgbMouseDown != CLICK_NONE || ControllerActionHeld != GameActionType_NONE) && IsNoneOf(LastPlayerAction, PlayerActionType::None, PlayerActionType::Attack, PlayerActionType::Spell)) {
 		InvalidateTargets();
 
-		if (pcursmonst == -1 && ObjectUnderCursor == nullptr && pcursitem == -1 && pcursinvitem == -1 && pcursstashitem == StashStruct::EmptyCell && PlayerUnderCursor == nullptr) {
+		if (pcursmonst == -1 && ObjectUnderCursor == nullptr && pcursitem == -1 && pcursinvitem == -1 && pcursstashitem == StashStruct::EmptyCell && pcursCubeItem == -1 && PlayerUnderCursor == nullptr) {
 			cursPosition = currentTile;
 			DisplayTriggerInfo();
 		}
@@ -848,6 +851,7 @@ void ResetCursorInfo()
 	}
 	pcursinvitem = -1;
 	pcursstashitem = StashStruct::EmptyCell;
+	pcursCubeItem = -1;
 	pcursstoreitem = -1;
 	pcursstorebtn = -1;
 	PlayerUnderCursor = nullptr;
@@ -883,6 +887,9 @@ bool CheckPanelsAndFlags(Rectangle mainPanel)
 	}
 	if (IsStashOpen && GetLeftPanel().contains(MousePosition)) {
 		pcursstashitem = CheckStashHLight(MousePosition);
+	}
+	if (IsCubeOpen && GetLeftPanel().contains(MousePosition)) {
+		pcursCubeItem = CheckCubeHLight(MousePosition);
 	}
 	if (IsVisualStoreOpen && GetLeftPanel().contains(MousePosition)) {
 		pcursstoreitem = CheckVisualStoreHLight(MousePosition);

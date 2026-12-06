@@ -79,6 +79,43 @@ local function CreateCancellableEvent()
   }
 end
 
+---Creates an event that returns the first non-nil handler result.
+local function CreateFirstResultEvent()
+  local functions = {}
+  return {
+    ---Adds an event handler.
+    ---@param func function
+    add = function(func)
+      table.insert(functions, func)
+    end,
+
+    ---Removes the event handler.
+    ---@param func function
+    remove = function(func)
+      for i, f in ipairs(functions) do
+        if f == func then
+          table.remove(functions, i)
+          break
+        end
+      end
+    end,
+
+    ---Triggers the event and returns the first non-nil handler result.
+    ---@param ... any
+    ---@return any
+    trigger = function(...)
+      for _, func in ipairs(functions) do
+        local result = func(...)
+        if result ~= nil then
+          return result
+        end
+      end
+      return nil
+    end,
+    __sig_trigger = "(...) -> any",
+  }
+end
+
 local events = {
   ---Called after all mods have been loaded.
   LoadModsComplete = CreateEvent(),
@@ -144,6 +181,13 @@ local events = {
   ---Return true to cancel the default use behaviour (the item is then not consumed).
   OnItemUse = CreateCancellableEvent(),
   __doc_OnItemUse = "Called when the local player uses an item. Arguments: player, item. Return true to cancel the default use behaviour (the item is then not consumed).",
+
+  ---Called when the player presses Transmute in the Horadric Cube. Argument: array of Item in the cube.
+  ---Return nil to leave the cube unchanged. Return a list of new items to replace the contents.
+  ---Each entry is { itemIndex = items.ItemIndex.X } or { mappingId = n }. Outputs are new base items.
+  ---If the results do not fit in the 3x4 grid, the cube is left unchanged.
+  OnCubeTransmute = CreateFirstResultEvent(),
+  __doc_OnCubeTransmute = "Called when the player presses Transmute. Argument: items in the cube. Return nil to keep them, or a list of { itemIndex } or { mappingId } that replaces the contents.",
 }
 
 ---Registers a custom event type with the given name.

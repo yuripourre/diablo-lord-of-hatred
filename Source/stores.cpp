@@ -29,6 +29,7 @@
 #include "options.h"
 #include "panels/info_box.hpp"
 #include "panels/quest_log.hpp"
+#include "qol/cube.h"
 #include "qol/stash.h"
 #include "qol/visual_store.h"
 #include "tables/townerdat.hpp"
@@ -2054,6 +2055,8 @@ void BarmaidEnter()
 		break;
 	case 14:
 		ActiveStore = TalkID::None;
+		if (!CloseCube())
+			break;
 		IsStashOpen = true;
 		Stash.RefreshItemStatFlags();
 		invflag = true;
